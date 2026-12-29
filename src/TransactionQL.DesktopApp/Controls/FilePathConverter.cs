@@ -24,7 +24,7 @@ namespace TransactionQL.DesktopApp.Controls
             }
             else if (value is Uri uri && targetType == typeof(string))
             {
-                return (object)Path.GetFileName(uri.AbsolutePath);
+                return Path.GetFileName(uri.LocalPath);
             }
             else
             {

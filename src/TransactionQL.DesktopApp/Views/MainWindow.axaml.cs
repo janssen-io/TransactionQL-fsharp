@@ -77,19 +77,19 @@ public partial class MainWindow : Window
             return;
         }
 
-        string path = file.Path.AbsolutePath;
-        MessageDialogViewModel message = new()
-        {
-            Message = "Transactions were successfully appended to " + path,
-            Title = "Export Successful",
-            Icon = DialogIcon.Success,
-        };
-
+        MessageDialogViewModel message;
         try
         {
+            string path = file.TryGetLocalPath() ?? throw new IOException("Please select a local ledger file.");
             await using FileStream stream = new(path, FileMode.Append);
             await using StreamWriter writer = new(stream);
             await writer.WriteLineAsync(postings);
+            message = new()
+            {
+                Message = "Transactions were successfully appended to " + path,
+                Title = "Export Successful",
+                Icon = DialogIcon.Success,
+            };
         }
         catch (Exception e)
         {
