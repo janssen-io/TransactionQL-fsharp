@@ -149,15 +149,10 @@ public class Dropzone : TemplatedControl
             _area.BorderBrush = new SolidColorBrush(new Color(0, 0, 0, 0));
         }
 
-        // We only care about files
-        System.Collections.Generic.IEnumerable<IStorageItem>? files = e.DataTransfer.TryGetFiles();
-        if (files == null)
+        if (e.DataTransfer.TryGetFiles()?.FirstOrDefault()?.TryGetLocalPath() is string path)
         {
-            return;
+            FileName = path;
         }
-
-        IStorageItem file = files.First();
-        FileName = file.Path.AbsolutePath;
     }
 
     private async void SelectFile(object? sender, RoutedEventArgs routedEventArgs)
@@ -182,9 +177,9 @@ public class Dropzone : TemplatedControl
         }
 
         System.Collections.Generic.IReadOnlyList<IStorageFile> files = await top.StorageProvider.OpenFilePickerAsync(options);
-        if (files.Count > 0)
+        if (files.FirstOrDefault()?.TryGetLocalPath() is string path)
         {
-            Dispatcher.UIThread.Post(() => FileName = files[0].Path.AbsolutePath);
+            Dispatcher.UIThread.Post(() => FileName = path);
         }
     }
 }
